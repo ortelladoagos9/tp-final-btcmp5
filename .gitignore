@@ -1,0 +1,18 @@
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Datos originales
+dataset/*.csv
+
+# Archivos de respaldo
+*.backup
+*.dump
+*.sql.gz
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db

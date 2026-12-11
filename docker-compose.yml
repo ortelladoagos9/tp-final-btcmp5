@@ -1,0 +1,49 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: anac_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: anac_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./dataset:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d anac_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: anac_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # metabase:
+  #   image: metabase/metabase:latest
+  #   container_name: anac_metabase
+  #   restart: unless-stopped
+  #   ports:
+  #     - "4000:3000"
+  #   depends_on:
+  #     postgres-db:
+  #       condition: service_healthy
+
+volumes:
+  postgres_data:
+  pgadmin_data:
