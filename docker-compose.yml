@@ -7,19 +7,23 @@ services:
       POSTGRES_DB: anac_db
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Solo accesible desde la propia máquina (DBeaver/psql local en el puerto 5433).
+    # pgAdmin y Metabase se conectan por la red interna de Docker: host "postgres", puerto 5432.
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./dataset:/docker-entrypoint-initdb.d
+      # Se ejecuta solo la primera vez (volumen vacío), en orden:
+      # 01_transaccional.sql -> 02_analitico.sh (restore del dump) -> 03_correcciones_texto.sql
+      - ./dataset:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U admin -d anac_db"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   pgadmin:
-    image: dpage/pgadmin4:latest
+    image: dpage/pgadmin4:9.18
     container_name: anac_pgadmin
     restart: unless-stopped
     environment:
@@ -33,16 +37,24 @@ services:
       postgres:
         condition: service_healthy
 
-  # metabase:
-  #   image: metabase/metabase:latest
-  #   container_name: anac_metabase
-  #   restart: unless-stopped
-  #   ports:
-  #     - "4000:3000"
-  #   depends_on:
-  #     postgres-db:
-  #       condition: service_healthy
+  metabase:
+    image: metabase/metabase:v0.64.9.3
+    container_name: anac_metabase
+    restart: unless-stopped
+    environment:
+      # Metadatos de Metabase en su propio archivo, separados de anac_db
+      MB_DB_FILE: /metabase-data/metabase.db
+      # Límite de memoria para que entre en una instancia chica (2 GB de RAM)
+      JAVA_OPTS: "-Xmx768m"
+    ports:
+      - "4000:3000"
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:
   pgadmin_data:
+  metabase_data:

@@ -9,9 +9,11 @@ dataset/*.csv
 # Archivos de respaldo
 *.backup
 *.dump
+# Excepción: dump del modelo estrella que Postgres restaura al iniciar
+!dataset/anac_analytics_nea.dump
 *.sql.gz
 
 # Archivos temporales
 *.log
 .DS_Store
-Thumbs.dbss
+Thumbs.db
