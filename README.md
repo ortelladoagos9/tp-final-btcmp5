@@ -1,4 +1,4 @@
-# TP Final Bootcamp 5.0 · Tráfico aéreo en el NEA (ANAC)
+# TP Final Bootcamp 5.0 · AeroNea - Analítica de Tráfico Aéreo en el Nordeste Argentino
 
 Trabajo final del módulo Data & Cloud. A partir de los movimientos aéreos publicados por la ANAC (enero a octubre de 2026) se arma una base transaccional normalizada, se la desnormaliza en un modelo estrella enfocado en la Región NEA (Chaco, Corrientes, Formosa y Misiones) y se la conecta a Metabase para construir dashboards. Todo corre en contenedores Docker sobre una instancia AWS EC2.
 
